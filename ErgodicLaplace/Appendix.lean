@@ -241,6 +241,7 @@ theorem integrableOn_of_isRegulated {f : ℝ → E} (hf : T.IsRegulated f) {a b 
     with t h1 h2
   exact hM t ⟨h1, Ico_subset_Icc_self h2⟩
 
+omit [CompleteSpace E] in
 theorem sub_deltaIntegral {f : ℝ → E} (hf : T.IsRegulated f) {a b c : ℝ} (ha : a ∈ T) (hb : b ∈ T)
     (hc : c ∈ T) : T.deltaIntegral f a c - T.deltaIntegral f a b = T.deltaIntegral f b c := by
   have hmono : ∀ x y z : ℝ, x ∈ T → y ∈ T → z ∈ T → x ≤ y → y ≤ z →
