@@ -382,9 +382,10 @@ theorem not_lt_of_bounds {a u w A B C D : ℝ} (h1 : u ≤ a) (h2 : 1 ≤ w) (hA
   rw [not_lt, mul_assoc w]
   linarith
 
-theorem not_lt_at_neg_five (n : ℕ) :
-    ¬(1117 / 1000 : ℝ) ^ (n + 250) * (139 / 100) ^ 50 * (919 / 100) ^ 38 <
-      (1 / 2) ^ (n + 250) * 4 ^ 50 * 104 ^ 38 := by
+theorem not_lt_at_neg_five (n : ℕ) {P : Prop}
+    (h : P ↔ (1117 / 1000 : ℝ) ^ (n + 250) * (139 / 100) ^ 50 * (919 / 100) ^ 38 <
+      (1 / 2) ^ (n + 250) * 4 ^ 50 * 104 ^ 38) : ¬P := by
+  rw [h]
   refine not_lt_of_bounds (a := (1 / 2) ^ 250)
     (pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.le_add_left _ _))
     (one_le_pow₀ (by norm_num)) (by positivity) (by positivity) (by positivity) (by positivity) ?_
@@ -403,28 +404,23 @@ theorem example_3_3_T4_proper (r : Fin 3) (hr : r ≠ 2) :
   have e4 : |1 + 3 / 10 * (-5 : ℝ)| = 1 / 2 := by norm_num [abs_of_neg]
   have e5 : |1 + (-5 : ℝ)| = 4 := by norm_num [abs_of_neg]
   have e6 : |1 + 21 * (-5 : ℝ)| = 104 := by norm_num [abs_of_neg]
-  have hmem : ∀ r : Fin 3, ((-5 : ℝ) : ℂ) ∈ component val4 (fun k ↦ (w4 r k : ℝ)) (39 / 100) ↔
-      (1117 / 1000 : ℝ) ^ w4 r 0 * (139 / 100) ^ w4 r 1 * (919 / 100) ^ w4 r 2 <
-        (1 / 2) ^ w4 r 0 * 4 ^ w4 r 1 * 104 ^ w4 r 2 := fun r ↦ by
+  have hmem : ∀ (r : Fin 3) (p q s : ℕ), w4 r 0 = p → w4 r 1 = q → w4 r 2 = s →
+      (((-5 : ℝ) : ℂ) ∈ component val4 (fun k ↦ (w4 r k : ℝ)) (39 / 100) ↔
+      (1117 / 1000 : ℝ) ^ p * (139 / 100) ^ q * (919 / 100) ^ s <
+        (1 / 2) ^ p * 4 ^ q * 104 ^ s) := fun r p q s hp hq hs ↦ by
     have h1 := growth4_real r (39 / 100)
     have h2 := growth4_real r (-5)
-    rw [e1, e2, e3] at h1
-    rw [e4, e5, e6] at h2
+    rw [e1, e2, e3, hp, hq, hs] at h1
+    rw [e4, e5, e6, hp, hq, hs] at h2
     rw [← h1, ← h2]
     rfl
   have h1 : ((-5 : ℝ) : ℂ) ∈ component val4 (fun k ↦ (w4 r k : ℝ)) (39 / 100) := by
-    rw [hmem]
-    fin_cases r
-    · change (1117 / 1000 : ℝ) ^ 57 * (139 / 100) ^ 5 * (919 / 100) ^ 38 <
-        (1 / 2) ^ 57 * 4 ^ 5 * 104 ^ 38
-      norm_num
-    · change (1117 / 1000 : ℝ) ^ 57 * (139 / 100) ^ 50 * (919 / 100) ^ 38 <
-        (1 / 2) ^ 57 * 4 ^ 50 * 104 ^ 38
-      norm_num
-    · exact absurd rfl hr
-  have h2 := (hmem 2).1 (h h1)
-  have e : w4 2 0 = 320 + 250 ∧ w4 2 1 = 50 ∧ w4 2 2 = 38 := ⟨rfl, rfl, rfl⟩
-  rw [e.1, e.2.1, e.2.2] at h2
-  exact not_lt_at_neg_five 320 h2
+    have hr' : ∀ r : Fin 3, r ≠ 2 → r = 0 ∨ r = 1 := by decide
+    rcases hr' r hr with rfl | rfl
+    · rw [hmem 0 57 5 38 rfl rfl rfl]; norm_num
+    · rw [hmem 1 57 50 38 rfl rfl rfl]; norm_num
+  obtain ⟨p, hp⟩ : ∃ p, w4 2 0 = p + 250 := ⟨320, by simp [w4]⟩
+  have h2 := h h1
+  exact not_lt_at_neg_five p (hmem 2 (p + 250) 50 38 hp (by simp [w4]) (by simp [w4])) h2
 
 end ErgodicLaplace
