@@ -271,7 +271,7 @@ theorem exists_left (hY : IsContour Y) {M : ℝ} (hM : 0 < M) (h0 : Y 0 < M) :
     ∃ a, -M ≤ a ∧ a ≤ 0 ∧ (M ≤ -a ∨ M ≤ Y a) ∧ ∀ x ∈ Icc a 0, Y x ≤ M := by
   have hYc := hY.continuous
   set S := {x | x ∈ Icc (-M) 0 ∧ M ≤ max (-x) (Y x)}
-  have hS : IsCompact S := isCompact_Icc.inter_right 
+  have hS : IsCompact S := isCompact_Icc.inter_right
     (isClosed_le continuous_const (continuous_neg.max hYc))
   have hne : S.Nonempty := ⟨-M, ⟨le_rfl, by linarith⟩, by simp⟩
   have hmem : sSup S ∈ S := hS.sSup_mem hne

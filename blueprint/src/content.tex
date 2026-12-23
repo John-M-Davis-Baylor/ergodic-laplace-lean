@@ -68,6 +68,40 @@ Let $\T=\{0,2,3,4,\dots\}$, $c>0$ and $z=-(c+2)$. The products in (2.2) are fina
 For the graininess $1$ the factor is $|1+c|/|1+z|=1$, so only the first factor differs from $1$.
 \end{proof}
 
+\begin{theorem}[Corrected (2.2)]
+\label{lp:exp}
+\lean{ErgodicLaplace.equation_2_2_corrected}
+\leanok
+\uses{lp:sum}
+Let $c\ge0$, let $z$ be regressive, and let $P_n$ be the product in (2.2) over the first $n$ maximal intervals. Then $\limsup P_n^{1/\sum_{p\le n}s_p}<1$ if and only if the upper limit in (2.1) is negative.
+\end{theorem}
+\begin{proof}
+\leanok
+The logarithm of $P_n^{1/\sum s_p}$ is the average up to $t_n$.
+\end{proof}
+
+\begin{theorem}[The constant in Section 1.3]
+\label{lp:const}
+\lean{ErgodicLaplace.section_1_3_constant, ErgodicLaplace.section_1_3_exists}
+\leanok
+If the averages of $\lim_{s\to\mu}\log|1+s\lambda|/s$ over $[t_0,t]$ are finally at most $-\beta$, then $|e_\lambda(t,t_0)|\le K(t_0)e^{-\beta(t-t_0)}$ for all $t\ge t_0$.
+\end{theorem}
+\begin{proof}
+\leanok
+On $[t_0,\eta_0]$ the function $|e_\lambda(t,t_0)|e^{\beta(t-t_0)}$ is bounded, and $K(t_0)$ is the maximum of $1$ and of such a bound.
+\end{proof}
+
+\begin{theorem}[Mean visit times and weights]
+\label{lp:visit}
+\lean{ErgodicLaplace.visit_time_limsup, ErgodicLaplace.visit_time_no_limit, ErgodicLaplace.rational_weights}
+\leanok
+The upper mean visit time is the upper limit along the ends of the runs, and along these ends the limit need not exist. The frequencies are proportional to positive integers if and only if they are rational.
+\end{theorem}
+\begin{proof}
+\leanok
+Inside a run of visits the frequency increases, and between two runs it decreases.
+\end{proof}
+
 \chapter{The ergodic decomposition}
 
 \begin{theorem}[Section 3, corrected]
@@ -180,6 +214,18 @@ For $\T_3$ and $c=2$ the region is that of the component of $5$. For $\T_4$ and 
 Compute the frequencies at the ends of the blocks and compare the three inequalities.
 \end{proof}
 
+\begin{theorem}[Details of Examples 3.1 and 3.3]
+\label{lp:ex3d}
+\lean{ErgodicLaplace.example_3_1_all_solutions, ErgodicLaplace.example_3_1_double_root, ErgodicLaplace.example_3_1_saddle_decimals, ErgodicLaplace.example_3_3_T4_counts, ErgodicLaplace.example_3_3_T4_not_nested, ErgodicLaplace.not_hasLaplace_of_component}
+\leanok
+\uses{lp:ex31,lp:ex33}
+The level equation of Example 3.1 has the solutions $\delta_1$, $\delta_2$ and the double root $-\alpha/(1+2\alpha c)$. For $\alpha=\frac12$, $c=\frac14$ the saddles are $-7.4320$ and $-1.0680$. The first $10^{n+1}$ terms of $\mathbb T_4$ contain $57\cdot10^{n-1}-1$ terms $.3$, $5\cdot10^{n-1}-1$ terms $1$ and $38\cdot10^{n-1}+2$ terms $21$. For $c=.39$ the regions of the components of $1$ and of $21$ are not nested, and at points of each of them the transform of $e_c(t,0)$ diverges.
+\end{theorem}
+\begin{proof}
+\leanok
+The level equation factors. The other statements are computations. Where (3.2) fails strictly for one component, the averages in (2.1) are positive infinitely often.
+\end{proof}
+
 \chapter{The bilateral transform}
 
 \begin{theorem}[Section 4]
@@ -279,6 +325,41 @@ Let $F$ be holomorphic on $\overline{\textup{Re}}_m(z)\ge c$ and tend to $0$ the
 Combine the interchange of integrals with the bound of Lemma 5.1. For discrete $\T$ the curve is compact.
 \end{proof}
 
+\begin{theorem}[The path $C_R$]
+\label{lp:path}
+\lean{ErgodicLaplace.analyticAt_deltaExp, ErgodicLaplace.equation_5_2_closed, ErgodicLaplace.figure_10_orientation, ErgodicLaplace.figure_10_winding}
+\leanok
+\uses{lp:cauchy}
+The integral of $e_z(t,0)F(z)$ over the closed path $C_R$ is $0$. If the curve runs counterclockwise around its holes and the outer part of $C_R$ clockwise, the integral of $F(z)/(s-z)$ over $C_R$ is $2\pi iF(s)$; with the reversed directions it is $-2\pi iF(s)$.
+\end{theorem}
+\begin{proof}
+\leanok
+$z\mapsto e_z(t,0)$ is a finite product of exponential functions and factors $1+sz$. The rest is Cauchy's theorem.
+\end{proof}
+
+\begin{theorem}[The other sides of $C_R$]
+\label{lp:sides}
+\lean{ErgodicLaplace.side_C3, ErgodicLaplace.side_C2, ErgodicLaplace.side_C2_printed, ErgodicLaplace.curve_re_le_log, ErgodicLaplace.side_C2_quotient, ErgodicLaplace.outer_circle}
+\leanok
+\uses{lp:curve}
+If $|F|\le\varepsilon$ on the sides, the integrals over $C_3$ and over $C_2$, $C_4$ are at most $2y\varepsilon/|y-\mathrm{Re}\,s|$ and $\varepsilon|x-y|/(y-|\mathrm{Im}\,s|)$. The last quotient is bounded, because $|x|\le C(1+\log(1+|y|))$ on the curve.
+\end{theorem}
+\begin{proof}
+\leanok
+On the curve the term with $\mathrm{Re}\,z$ is balanced by logarithms of $|1+mz|$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.2 for $\mathbb T=\mathbb R$]
+\label{lp:t52r}
+\lean{ErgodicLaplace.cauchy_line, ErgodicLaplace.theorem_5_2_reals}
+\leanok
+Let $F$ be holomorphic on $\mathrm{Re}\,z\ge c$, tend to $0$ there, and be absolutely integrable on the line $\mathrm{Re}\,z=c$. Then the Bromwich integral has the Laplace transform $F$ on $\mathrm{Re}\,s>c$, and it is continuous and of exponential order $c$.
+\end{theorem}
+\begin{proof}
+\leanok
+Cauchy's formula on large squares, and Fubini's theorem.
+\end{proof}
+
 \chapter{Example 5.1}
 
 \begin{theorem}[Poles and residues]
@@ -338,4 +419,29 @@ For real $x\ne-1/b$ the function $e_x(t,0)$ on $\mathbb P_{a,b}$ decays exponent
 \begin{proof}
 \leanok
 The function $r$ has its maximum on $(-\infty,-1/b)$ at $-1/a-1/b$, with the value $\log(b/a)-1-a/b$.
+\end{proof}
+
+\begin{theorem}[Comparison with Ahrendt's conditions]
+\label{lp:ahr}
+\lean{ErgodicLaplace.ahrendt_not_admissible, ErgodicLaplace.ahrendt_converse, ErgodicLaplace.theorem_5_2_pab}
+\leanok
+\uses{lp:t52,lp:path}
+The function $e^{-\sqrt z}/(1-e^{-(z+1)})$ satisfies Ahrendt's conditions for every $\gamma>0$, but it has poles in every region $\overline{\mathrm{Re}}_m(z)\ge c$. On $h\mathbb Z$ the function $1/z^2$ satisfies the conditions of Theorem 5.2 for every $c>0$, but not Ahrendt's order condition. On $\mathbb P_{a,b}$ Theorem 5.2 needs no order condition.
+\end{theorem}
+\begin{proof}
+\leanok
+The poles are $-1+2\pi ik$, and $|e_{iy}(t,0)|$ grows at most like a power of $y$. On $h\mathbb Z$, $|e_{iy}(h,0)|\ge hy$.
+\end{proof}
+
+\chapter{Appendix}
+
+\begin{theorem}[Derivatives and antiderivatives]
+\label{lp:app}
+\lean{ErgodicLaplace.appendix_quotient, ErgodicLaplace.appendix_rd_antiderivative, ErgodicLaplace.appendix_no_antiderivative, ErgodicLaplace.appendix_pre_antiderivative}
+\leanok
+At a left-dense and right-scattered point the printed quotient can have a limit different from $f^\Delta(t)$. Right-dense continuous functions have antiderivatives. A regulated function need not have one, but there is a continuous $F$ with $F^\Delta=f$ up to countably many points $t$, all with $\sigma(t)=t$.
+\end{theorem}
+\begin{proof}
+\leanok
+A regulated function has only countably many discontinuities at points with $\sigma(t)=t$, and its indefinite integral is differentiable elsewhere. The indicator function of $\{0\}$ on $\mathbb R$ is not a derivative, by Darboux's theorem.
 \end{proof}
