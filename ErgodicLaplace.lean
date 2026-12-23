@@ -6,6 +6,7 @@ Authors: John M. Davis
 import ErgodicLaplace.Example31
 import ErgodicLaplace.Example32
 import ErgodicLaplace.Example33
+import ErgodicLaplace.Example41
 
 /-!
 # An ergodic approach to Laplace transforms on time scales

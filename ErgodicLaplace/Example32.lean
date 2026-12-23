@@ -39,7 +39,8 @@ noncomputable def T2 (ha : 0 < a) (hb : 0 < b) : GrainSeq where
     split_ifs; exacts [min_le_left _ _, min_le_right _ _]
   maximal n h := by simp at h ⊢; omega
 
-theorem norm_one_add_ofReal {b c : ℝ} (h : 0 ≤ 1 + b * c) : ‖(1 : ℂ) + (b : ℂ) * c‖ = 1 + b * c := by
+theorem norm_one_add_ofReal {b c : ℝ} (h : 0 ≤ 1 + b * c) :
+    ‖(1 : ℂ) + (b : ℂ) * c‖ = 1 + b * c := by
   have : (1 : ℂ) + (b : ℂ) * c = ((1 + b * c : ℝ) : ℂ) := by push_cast; ring
   rw [this, Complex.norm_real, Real.norm_of_nonneg h]
 

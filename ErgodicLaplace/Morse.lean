@@ -216,7 +216,8 @@ is disconnected; see `component_holes`. -/
 theorem component_isPreconnected (hm : ∀ k, 0 < (m k).1) (hv : ∀ k, 0 < v k)
     [Nonempty (Scattered m)] (hc : 0 ≤ c) : IsPreconnected (component m v c) := by
   rw [component_eq_superlevel]
-  exact isPreconnected_superlevel (fun k : Scattered m ↦ hm k) (fun k ↦ hv k) (intervalRate_nonneg hm hv) hc
+  exact isPreconnected_superlevel (fun k : Scattered m ↦ hm k) (fun k ↦ hv k)
+    (intervalRate_nonneg hm hv) hc
 
 /-- **Disconnections happen at saddles.** The complement of the solution set of (3.2) has one more
 component than there are saddles of `f` at which `f < 1`. -/

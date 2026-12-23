@@ -240,12 +240,12 @@ theorem section_3_regular {K : ℕ} {S : ℝ × Bool → Set ℕ} {d : ℝ × Bo
 /-! ### The region of convergence itself -/
 
 /-- The region of convergence contains the solution set of (2.1). -/
-theorem convRegion_subset_ROC (hT : IsT0 T) {c : ℝ} (hc : 0 ≤ c) : convRegion T c ⊆ ROC T c :=
+theorem convRegion_subset_ROC (hT : Forward T) {c : ℝ} (hc : 0 ≤ c) : convRegion T c ⊆ ROC T c :=
   fun _ h ↦ mem_ROC_of_gap hT hc h.1 h.2
 
 /-- The region of convergence satisfies the non-strict inequalities (3.2). So it differs from the
 intersection of the regions (3.2) at most at boundary points. -/
-theorem growth_le_of_mem_ROC [DecidableEq ι] (hT : IsT0 T) (h0 : D.t 0 = 0)
+theorem growth_le_of_mem_ROC [DecidableEq ι] (hT : Forward T) (h0 : D.t 0 = 0)
     (h : Labelling D.g m l) (hm : ∀ k, 0 < (m k).1)
     (hpos : ∀ v ∈ limitVectors l, ∀ k, 0 < v k) {c : ℝ} (hc : 0 ≤ c) {z : ℂ} (hz : z ∈ ROC T c)
     {v : ι → ℝ} (hv : v ∈ limitVectors l) : growth m v c ≤ growth m v z := by

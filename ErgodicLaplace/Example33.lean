@@ -19,8 +19,8 @@ import ErgodicPSW.Example31
   component of `m₁ = 1`.
 * `example_3_3_T4`: for `T₄` and `c = .39` the region is the region of the component of the
   *smallest* graininess `.3`, and it is a proper subset of the regions of the components of `1` and
-  of `21`. So the region of the component of the largest graininess is not the region of convergence,
-  as the paper says, but it is too large, not too small.
+  of `21`. So the region of the component of the largest graininess is not the region of
+  convergence, as the paper says, but it is too large, not too small.
 * The frequency vector of the component of `1` in `T₄` is `(57, 50, 38)/145`; the paper prints
   `(57, 49, 39)/145`.
 -/
@@ -34,8 +34,8 @@ open TimeScale PSW ErgodicPSW
 /-! ### `T₃` -/
 
 /-- **The time scale `T₃`.** The first five extended graininesses are `7/2*, 1, 5*, 9/2, 7/4`; all
-others are the values given by the labels. (The paper leaves `s₆, …, s₃₆` undefined; its formula also
-applies with `m = 1`, which gives them.) -/
+others are the values given by the labels. (The paper leaves `s₆, …, s₃₆` undefined; its formula
+also applies with `m = 1`, which gives them.) -/
 noncomputable def T3 : GrainSeq where
   s i := if i < 5 then ![7 / 2, 1, 5, 9 / 2, 7 / 4] (Fin.ofNat 5 i) else (val31 (c31 i)).1
   star i := (val31 (c31 i)).2
@@ -82,7 +82,8 @@ theorem T3_nested : component val31 (fun k ↦ (w31 2 k : ℝ)) 2 ⊆
       component val31 (fun k ↦ (w31 0 k : ℝ)) 2 ∧
     component val31 (fun k ↦ (w31 0 k : ℝ)) 2 ⊆ component val31 (fun k ↦ (w31 1 k : ℝ)) 2 := by
   have hc := asympRegressive_ofReal (c := 2) zero_le_two val31_pos
-  have hpair : ∀ (z : ℂ) (r : Fin 3), pair (fun k ↦ gapWeight 2 z (val31 k)) (fun k ↦ (w31 r k : ℝ)) =
+  have hpair : ∀ (z : ℂ) (r : Fin 3),
+      pair (fun k ↦ gapWeight 2 z (val31 k)) (fun k ↦ (w31 r k : ℝ)) =
       w31 r 0 * gapWeight 2 z (1, false) + w31 r 1 * gapWeight 2 z (2, false) +
         w31 r 2 * (3 * (2 - z.re)) + w31 r 3 * (4 * (2 - z.re)) +
         w31 r 4 * gapWeight 2 z (5, false) := fun z r ↦ by
@@ -201,12 +202,14 @@ theorem c4_first {j i : ℕ} (h1 : 100 * 10 ^ j ≤ i) (h2 : i < 145 * 10 ^ j) :
 theorem c4_mid {j i : ℕ} (h1 : 145 * 10 ^ j ≤ i) (h2 : i < 658 * 10 ^ j) : c4 i = 0 := by
   have h := Nat.one_le_pow j 10 (by norm_num)
   simp only [c4]
-  rw [log4 (j := j) (by omega) (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h2]
+  rw [log4 (j := j) (by omega) (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_left h2]
 
 theorem c4_last {j i : ℕ} (h1 : 658 * 10 ^ j ≤ i) (h2 : i < 1000 * 10 ^ j) : c4 i = 2 := by
   have h := Nat.one_le_pow j 10 (by norm_num)
   simp only [c4]
-  rw [log4 (j := j) (by omega) h2, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  rw [log4 (j := j) (by omega) h2, ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega)]
 
 /-- The run ends `100·10^j`, `145·10^j`, `658·10^j`. -/
 def ends4 (i : ℕ) : ℕ := (if i % 3 = 0 then 100 else if i % 3 = 1 then 145 else 658) * 10 ^ (i / 3)
@@ -311,7 +314,8 @@ theorem example_3_3_T4_iInter {c : ℝ} (hc : 0 ≤ c) :
     convRegion T4.T c = ⋂ r, component val4 (fun k ↦ (w4 r k : ℝ)) c := by
   have h0 : ∀ r : Fin 3, (0 : ℝ) < (![100, 145, 658] r)⁻¹ := fun r ↦ by
     refine inv_pos.2 ?_; fin_cases r <;> simp
-  rw [section_3_blocks T4.D (grainSeq_zero T4) (labelling_of_eq labels_T4) val4_pos three_pos blocks4
+  rw [section_3_blocks T4.D (grainSeq_zero T4) (labelling_of_eq labels_T4) val4_pos three_pos
+      blocks4
     (fun r k ↦ mul_pos (h0 r) (w4_pos r k)) hc]
   have h1 : ⋂ r, component val4 (P4 r) c = ⋂ r, component val4 (fun k ↦ (w4 r k : ℝ)) c :=
     iInter_congr fun r ↦ component_smul _ _ (h0 r) _

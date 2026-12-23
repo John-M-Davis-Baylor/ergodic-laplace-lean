@@ -100,12 +100,20 @@ theorem norm_integrand_le (h0 : (0 : ℝ) ∈ T) {c : ℝ} (hc : 0 ≤ c) {z : �
   refine mul_le_mul_of_nonneg_right (hf.trans ?_) (by positivity)
   exact mul_le_mul_of_nonneg_left (norm_deltaExp_le_sigma h0 hc ht) hM
 
-theorem unboundedAbove (hT : IsT0 T) : UnboundedAbove T := fun r ↦ by
+/-- `0 ∈ T` and `T` is unbounded above. The transform over `[0, ∞)` only needs this, so that the
+results of this section also apply to the forward part of a bilateral transform. -/
+structure Forward (T : TimeScale) : Prop where
+  zero_mem : (0 : ℝ) ∈ T
+  not_bddAbove : ¬BddAbove (T : Set ℝ)
+
+theorem forward (hT : IsT0 T) : Forward T := ⟨hT.zero_mem, hT.not_bddAbove⟩
+
+theorem unboundedAbove (hT : Forward T) : UnboundedAbove T := fun r ↦ by
   obtain ⟨t, ht, h⟩ := not_bddAbove_iff.1 hT.not_bddAbove r
   exact ⟨t, ht, h⟩
 
 /-- An rd-continuous function with bounded integrals of its norm is integrable on `[0, ∞)`. -/
-theorem integrableOn_of_bounded (hT : IsT0 T) {g : ℝ → ℂ} (hg : T.IsRdContinuous g) {I : ℝ}
+theorem integrableOn_of_bounded (hT : Forward T) {g : ℝ → ℂ} (hg : T.IsRdContinuous g) {I : ℝ}
     (hI : ∀ b ∈ T, 0 ≤ b → ∫ t in Ico 0 b, ‖g t‖ ∂T.deltaMeasure ≤ I) :
     IntegrableOn g (Ici 0) T.deltaMeasure := by
   choose b hb hbn using fun n : ℕ ↦ unboundedAbove hT n
@@ -124,7 +132,7 @@ theorem integrableOn_of_bounded (hT : IsT0 T) {g : ℝ → ℂ} (hg : T.IsRdCont
   · rw [hr]; exact hI _ (hb n) (n.cast_nonneg.trans (hbn n).le)
 
 /-- For `α > 0` the kernel `e_{⊖α}(σ(t), 0)` is integrable: its integrals are at most `1/α`. -/
-theorem integrableOn_kernel (hT : IsT0 T) {α : ℝ} (hα : 0 < α) :
+theorem integrableOn_kernel (hT : Forward T) {α : ℝ} (hα : 0 < α) :
     IntegrableOn (laplaceKernel T α) (Ici 0) T.deltaMeasure := by
   have h0 := hT.zero_mem
   have hr := isRegressive_ofReal (T := T) hα.le
@@ -188,7 +196,7 @@ theorem norm_deltaExp_le_exp (h0 : (0 : ℝ) ∈ T) {α : ℝ} (hα : 0 ≤ α) 
 
 /-- **Section 2, sufficiency of (2.1).** If the upper limit of the averages is negative, the
 Laplace transform of every function of exponential order `c` converges absolutely at `z`. -/
-theorem convergesAbs_of_gap (hT : IsT0 T) {c : ℝ} (hc : 0 ≤ c) {z : ℂ}
+theorem convergesAbs_of_gap (hT : Forward T) {c : ℝ} (hc : 0 ≤ c) {z : ℂ}
     (hz : T.IsRegressive (fun _ ↦ z)) (hgap : ∃ α > 0, ∀ᶠ t in atTopT T, gap T c z t ≤ -α)
     {f : ℝ → ℂ} (hf : T.IsRdContinuous f) (hfo : ExpOrder T c f) : ConvergesAbs T f z := by
   have h0 := hT.zero_mem
@@ -241,7 +249,7 @@ theorem deltaIntegral_exp_kernel (h0 : (0 : ℝ) ∈ T) {c : ℝ} (hc : 0 ≤ c)
     T.deltaExp_self, mul_one, T.deltaExp_circleSub hcr hz hb h0]
 
 /-- If the upper limit in (2.1) is positive, the partial integrals for `e_c(·, 0)` are unbounded. -/
-theorem frequently_large (hT : IsT0 T) {c : ℝ} (hc : 0 ≤ c) {z : ℂ}
+theorem frequently_large (hT : Forward T) {c : ℝ} (hc : 0 ≤ c) {z : ℂ}
     (hz : T.IsRegressive (fun _ ↦ z)) {ε : ℝ} (hε : 0 < ε)
     (hgap : ∃ᶠ t in atTopT T, ε ≤ gap T c z t) (C : ℝ) :
     ∃ᶠ b in atTopT T, C <
@@ -271,7 +279,7 @@ theorem frequently_large (hT : IsT0 T) {c : ℝ} (hc : 0 ≤ c) {z : ℂ}
 
 /-- **Section 2, sharpness of (2.1).** If the upper limit is positive, the Laplace transform of
 `e_c(·, 0)` does not exist at `z`, not even as an improper integral. -/
-theorem not_hasLaplace_of_gap (hT : IsT0 T) {c : ℝ} (hc : 0 ≤ c) {z : ℂ}
+theorem not_hasLaplace_of_gap (hT : Forward T) {c : ℝ} (hc : 0 ≤ c) {z : ℂ}
     (hz : T.IsRegressive (fun _ ↦ z)) {ε : ℝ} (hε : 0 < ε)
     (hgap : ∃ᶠ t in atTopT T, ε ≤ gap T c z t) (X : ℂ) :
     ¬HasLaplace T (fun t ↦ T.deltaExp (fun _ ↦ (c : ℂ)) t 0) z X := by
@@ -284,14 +292,14 @@ theorem expOrder_self (T : TimeScale) (c : ℝ) :
     ExpOrder T c fun t ↦ T.deltaExp (fun _ ↦ (c : ℂ)) t 0 := ⟨1, fun t _ _ ↦ by rw [one_mul]⟩
 
 /-- **Section 2, the region of convergence**, lower bound. -/
-theorem mem_ROC_of_gap (hT : IsT0 T) {c : ℝ} (hc : 0 ≤ c) {z : ℂ}
+theorem mem_ROC_of_gap (hT : Forward T) {c : ℝ} (hc : 0 ≤ c) {z : ℂ}
     (hz : T.IsRegressive (fun _ ↦ z)) (hgap : ∃ α > 0, ∀ᶠ t in atTopT T, gap T c z t ≤ -α) :
     z ∈ ROC T c :=
   ⟨hz, fun _ hf hfo ↦ convergesAbs_of_gap hT hc hz hgap hf hfo⟩
 
 /-- **Section 2, the region of convergence**, upper bound: at every point of the region of
 convergence the upper limit in (2.1) is at most `0`. -/
-theorem gap_le_of_mem_ROC (hT : IsT0 T) {c : ℝ} (hc : 0 ≤ c) {z : ℂ} (h : z ∈ ROC T c) {ε : ℝ}
+theorem gap_le_of_mem_ROC (hT : Forward T) {c : ℝ} (hc : 0 ≤ c) {z : ℂ} (h : z ∈ ROC T c) {ε : ℝ}
     (hε : 0 < ε) : ∀ᶠ t in atTopT T, gap T c z t ≤ ε := by
   by_contra hcon
   have h0 := hT.zero_mem
