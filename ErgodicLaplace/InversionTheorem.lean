@@ -488,6 +488,24 @@ theorem exists_curve_bound [Nonempty ι] (hdisc : ∀ k, (m k).2 = false) (hm : 
   exact Real.rpow_pos_of_pos (norm_pos_iff.2
     (asympRegressive_ofReal hc hm k (hdisc k))) _
 
+/-- All integrability conditions hold on bounded parts of the curve. -/
+theorem integrableOn_weight {Y : ℝ → ℝ} (hY : IsContour Y) {F : ℂ → ℂ} (hF : Outside Y F) (J : ℕ)
+    (a b : ℝ) :
+    IntegrableOn (fun x : ℝ ↦ (1 + ‖(x + Y x * I : ℂ)‖) ^ J * curveNorm Y F x) (uIcc a b) := by
+  have hYc := hY.continuous
+  have h1 : IntervalIntegrable (fun x ↦ 1 + |deriv Y x|) volume a b :=
+    intervalIntegrable_const.add (SqrtAnalyticAt.intervalIntegrable hY.sqrtAnalytic _ _).abs
+  have c1 := continuous_comp_curve hF hYc.neg fun x ↦ by
+    rw [Pi.neg_apply, abs_neg, abs_of_nonneg (hY.nonneg x)]
+  have c2 := continuous_comp_curve hF hYc fun x ↦ (abs_of_nonneg (hY.nonneg x)).ge
+  have c3 : Continuous fun x : ℝ ↦ (1 + ‖(x + Y x * I : ℂ)‖) ^ J *
+      (‖F (x + (-Y x : ℝ) * I)‖ + ‖F (x + Y x * I)‖) :=
+    (by fun_prop : Continuous fun x : ℝ ↦ (1 + ‖(x + Y x * I : ℂ)‖) ^ J).mul
+      (c1.norm.add c2.norm)
+  have h2 := h1.continuousOn_mul c3.continuousOn
+  rw [intervalIntegrable_iff'] at h2
+  exact h2.congr (ae_of_all _ fun x ↦ by simp only [curveNorm]; ring)
+
 /-- On a bounded curve all integrability conditions hold. -/
 theorem weightedIntegrable_of_discrete [Nonempty (Scattered m)] (hdisc : ∀ k, (m k).2 = false)
     (hm : ∀ k, 0 < (m k).1) (hv : ∀ k, 0 < v k) {c : ℝ} (hc : 0 ≤ c) {F : ℂ → ℂ}
@@ -495,26 +513,12 @@ theorem weightedIntegrable_of_discrete [Nonempty (Scattered m)] (hdisc : ∀ k, 
   have : Nonempty ι := ⟨(Classical.arbitrary (Scattered m)).1⟩
   obtain ⟨M, hM⟩ := exists_curve_bound hdisc hm hv hc
   have hY := isContour_contour hm hv hc
-  have hYc := hY.continuous
-  have hO := outside_contour hm hv hF
-  have hsub : supp (contour m v c) ⊆ uIcc (-|M|) |M| := fun x hx ↦ by
-    have h1 := (Complex.abs_re_le_norm _).trans (hM _ (growth_eq_of_supp hm hv hx
-      (abs_of_nonneg (hY.nonneg x))))
-    rw [re_add] at h1
-    rw [uIcc_of_le (by linarith [abs_nonneg M])]
-    exact abs_le.1 (h1.trans (le_abs_self M))
-  have h1 : IntervalIntegrable (fun x ↦ 1 + |deriv (contour m v c) x|) volume (-|M|) |M| :=
-    intervalIntegrable_const.add (SqrtAnalyticAt.intervalIntegrable hY.sqrtAnalytic _ _).abs
-  have c1 := continuous_comp_curve hO hYc.neg fun x ↦ by
-    rw [Pi.neg_apply, abs_neg, abs_of_nonneg (hY.nonneg x)]
-  have c2 := continuous_comp_curve hO hYc fun x ↦ (abs_of_nonneg (hY.nonneg x)).ge
-  have c3 : Continuous fun x : ℝ ↦ (1 + ‖(x + contour m v c x * I : ℂ)‖) ^ J *
-      (‖F (x + (-contour m v c x : ℝ) * I)‖ + ‖F (x + contour m v c x * I)‖) :=
-    (by fun_prop : Continuous fun x : ℝ ↦ (1 + ‖(x + contour m v c x * I : ℂ)‖) ^ J).mul
-      (c1.norm.add c2.norm)
-  have h2 := h1.continuousOn_mul c3.continuousOn
-  rw [intervalIntegrable_iff'] at h2
-  exact (h2.mono_set hsub).congr (ae_of_all _ fun x ↦ by simp only [curveNorm]; ring)
+  refine (integrableOn_weight hY (outside_contour hm hv hF) J (-|M|) |M|).mono_set fun x hx ↦ ?_
+  have h1 := (Complex.abs_re_le_norm _).trans (hM _ (growth_eq_of_supp hm hv hx
+    (abs_of_nonneg (hY.nonneg x))))
+  rw [re_add] at h1
+  rw [uIcc_of_le (by linarith [abs_nonneg M])]
+  exact abs_le.1 (h1.trans (le_abs_self M))
 
 /-- **Theorem 5.2 for discrete regular time scales**, with no integrability condition. -/
 theorem theorem_5_2_discrete (hT : IsT0 T) (D : Decomposition T) (h0 : D.t 0 = 0)
