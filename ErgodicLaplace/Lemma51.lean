@@ -17,8 +17,8 @@ power of `1 + |z|` times a function of `t`.
 
 ## Main statements
 
-* `lemma_5_1_periodic`: for a periodic time scale, `|e_z(t, 0)| ≤ C (1 + |z|) ^ J |e_c(t, 0)|` on the
-  curve, where `J` is the number of jumps in a period without its last maximal interval. So
+* `lemma_5_1_periodic`: for a periodic time scale, `|e_z(t, 0)| ≤ C (1 + |z|) ^ J |e_c(t, 0)|` on
+  the curve, where `J` is the number of jumps in a period without its last maximal interval. So
   `J = 0` for `P_{a,b}`, and there the printed bound is correct.
 * `lemma_5_1_regular`: for a regular time scale whose intervals finally have exactly their
   asymptotic lengths, `|e_z(t, 0)| ≤ C (1 + |z|) ^ J |e_c'(t, 0)|` for every `c' > c`.

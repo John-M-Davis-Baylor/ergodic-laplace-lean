@@ -191,8 +191,8 @@ theorem residue_pole (x : ℝ) (n : ℕ) {E : ℂ → ℂ} (hE : ContinuousAt E 
   refine h2.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with z hz
   have hz : z - pole n ≠ 0 := sub_ne_zero.2 hz
-  rw [Pi.div_apply, _root_.slope_def_field, Function.comp_apply, Function.comp_apply, hzero, sub_zero, F51,
-    cosh_csqrt _ (hr2 z), cosh_csqrt_one (hr2 z), id]
+  rw [Pi.div_apply, _root_.slope_def_field, Function.comp_apply, Function.comp_apply, hzero,
+    sub_zero, F51, cosh_csqrt _ (hr2 z), cosh_csqrt_one (hr2 z), id]
   field_simp
 
 /-! ### Continuity of the exponential function in `z` -/

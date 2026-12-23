@@ -167,17 +167,68 @@ theorem gap_iff_functional (h0 : D.t 0 = 0) (h : Labelling D.g m l) (hm : ∀ k,
   rw [gap_iff_sum D h0, sum_iff_functional D h0 h hm
     (continuousAt_gapWeight (asympRegressive_ofReal hc hm) hz)]
 
-/-- **Equation (2.2) is weaker than (2.1).** For partial products `aₙ` of the factors in (2.2), an
-upper limit below `1` does not make the averages `(log aₙ)/n` stay below a negative constant: the
-constant sequence `1/2` is a counterexample. (It occurs for a factor `1/2` followed by factors
-`1`.) -/
-theorem equation_2_2_false : ∃ a : ℕ → ℝ, (∀ n, 0 < a n) ∧ limsup a atTop < 1 ∧
-    ¬∃ α > 0, ∀ᶠ n : ℕ in atTop, Real.log (a n) ≤ -α * n := by
-  refine ⟨fun _ ↦ 1 / 2, fun _ ↦ by norm_num, by rw [limsup_const]; norm_num, ?_⟩
-  rintro ⟨α, hα, h⟩
-  have h1 : Tendsto (fun n : ℕ ↦ -α * (n : ℝ)) atTop atBot :=
-    tendsto_natCast_atTop_atTop.const_mul_atTop_of_neg (by linarith)
-  obtain ⟨n, h2, h3⟩ := (h.and (h1.eventually_lt_atBot (Real.log (1 / 2)))).exists
-  linarith
+/-- The time scale `{0, 2, 3, 4, …}`, with the graininesses `2, 1, 1, 1, …`. -/
+noncomputable def T22 : GrainSeq where
+  s n := if n = 0 then 2 else 1
+  star _ := false
+  pos n := by split_ifs <;> norm_num
+  tendsto := tendsto_sum_of_le one_pos fun n ↦ by split_ifs <;> norm_num
+  maximal _ h := by simp at h
+
+/-- **Equation (2.2) is weaker than (2.1).** Let `T = {0, 2, 3, 4, …}`, `c > 0` and `z = -(c + 2)`.
+Then the products in (2.2) are finally equal to `(1 + 2c)/(3 + 2c) < 1`, so `z` satisfies (2.2).
+But the averages in (2.1) tend to `0`, so `z` does not satisfy (2.1). -/
+theorem equation_2_2_false {c : ℝ} (hc : 0 < c) :
+    limsup (fun n ↦ ∏ i ∈ Finset.range n,
+      ‖(1 + (T22.D.s i : ℂ) * c) / (1 + (T22.D.s i : ℂ) * (-(c + 2) : ℝ))‖) atTop < 1 ∧
+    ¬∃ α > 0, ∀ᶠ t in atTopT T22.T, gap T22.T c ((-(c + 2) : ℝ) : ℂ) t ≤ -α := by
+  have hs : ∀ n, T22.D.g n = (if n = 0 then 2 else 1, false) := fun n ↦ T22.D_g n
+  have hs' : ∀ n, T22.D.s n = if n = 0 then 2 else 1 := fun n ↦ congrArg Prod.fst (hs n)
+  have key : ∀ s : ℝ, ‖(1 + (s : ℂ) * c) / (1 + (s : ℂ) * (-(c + 2) : ℝ))‖ =
+      |1 + s * c| / |1 + s * -(c + 2)| := fun s ↦ by
+    rw [← Real.norm_eq_abs, ← Real.norm_eq_abs, ← Complex.norm_real, ← Complex.norm_real,
+      ← norm_div]
+    push_cast; rfl
+  have k1 : |1 + 1 * c| / |1 + 1 * -(c + 2)| = 1 := by
+    rw [show 1 + 1 * -(c + 2) = -(1 + 1 * c) by ring, abs_neg, div_self]
+    exact (abs_pos.2 (by linarith)).ne'
+  have k2 : |1 + 2 * c| / |1 + 2 * -(c + 2)| = (1 + 2 * c) / (3 + 2 * c) := by
+    rw [show 1 + 2 * -(c + 2) = -(3 + 2 * c) by ring, abs_neg, abs_of_pos (by linarith),
+      abs_of_pos (by linarith)]
+  have hprod : ∀ n, ∏ i ∈ Finset.range (n + 1),
+      ‖(1 + (T22.D.s i : ℂ) * c) / (1 + (T22.D.s i : ℂ) * (-(c + 2) : ℝ))‖ =
+        (1 + 2 * c) / (3 + 2 * c) := fun n ↦ by
+    rw [Finset.prod_range_succ', Finset.prod_eq_one fun i _ ↦ by
+      rw [key, hs', ite_eq_right (Nat.succ_ne_zero i), k1], one_mul, key, hs', ite_eq_left rfl, k2]
+  constructor
+  · have h1 : Tendsto (fun n ↦ ∏ i ∈ Finset.range n,
+        ‖(1 + (T22.D.s i : ℂ) * c) / (1 + (T22.D.s i : ℂ) * (-(c + 2) : ℝ))‖) atTop
+        (𝓝 ((1 + 2 * c) / (3 + 2 * c))) :=
+      (tendsto_add_atTop_iff_nat 1).1 (tendsto_const_nhds.congr fun n ↦ (hprod n).symm)
+    rw [h1.limsup_eq, div_lt_one (by linarith)]
+    linarith
+  · rw [gap_iff_sum T22.D T22.pt_zero]
+    rintro ⟨α, hα, h⟩
+    have h1 : Tendsto (fun n ↦ -α * T22.D.t n) atTop atBot :=
+      T22.D.tendsto.const_mul_atTop_of_neg (by linarith)
+    obtain ⟨n, h2, h3, hn⟩ := (h.and ((h1.eventually_lt_atBot
+      (Real.log ((1 + 2 * c) / (3 + 2 * c)))).and (eventually_ge_atTop 1))).exists
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hn
+    have h4 : ∀ i, gapWeight c ((-(c + 2) : ℝ) : ℂ) (T22.D.g i) =
+        Real.log ‖(1 + (T22.D.s i : ℂ) * c) / (1 + (T22.D.s i : ℂ) * (-(c + 2) : ℝ))‖ := fun i ↦ by
+      have hb : (1 : ℂ) + (T22.D.s i : ℂ) * (-(c + 2) : ℝ) ≠ 0 := fun h ↦ by
+        have h : 1 + T22.D.s i * -(c + 2) = 0 := by exact_mod_cast h
+        rw [hs'] at h; split_ifs at h <;> linarith
+      have ha : (1 : ℂ) + (T22.D.s i : ℂ) * c ≠ 0 := fun h ↦ by
+        have h : 1 + T22.D.s i * c = 0 := by exact_mod_cast h
+        rw [hs'] at h; split_ifs at h <;> linarith
+      rw [norm_div, Real.log_div (norm_ne_zero_iff.2 ha) (norm_ne_zero_iff.2 hb), hs' i, hs i]
+      simp [gapWeight, weight]
+    rw [Finset.sum_congr rfl fun i _ ↦ h4 i, ← Real.log_prod fun i _ ↦ ?_, hprod] at h2
+    · linarith
+    · rw [key, hs']
+      split_ifs
+      · rw [k2]; exact (div_pos (by linarith) (by linarith)).ne'
+      · rw [k1]; exact one_ne_zero
 
 end ErgodicLaplace

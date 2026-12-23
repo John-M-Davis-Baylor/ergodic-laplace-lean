@@ -121,7 +121,8 @@ theorem norm_factorP_le {p : ℝ} (hp : p < 0) :
   have h1 : |1 + b * p| ≤ 1 + b * -p := by
     have := mul_pos hb (neg_pos.2 hp)
     rw [abs_le]; constructor <;> linarith
-  have hE : Real.exp (a * p) ≤ 1 := Real.exp_le_one_iff.2 (mul_nonpos_of_nonneg_of_nonpos ha.le hp.le)
+  have hE : Real.exp (a * p) ≤ 1 :=
+    Real.exp_le_one_iff.2 (mul_nonpos_of_nonneg_of_nonpos ha.le hp.le)
   have h2 := exp_neg_le (mul_pos ha (neg_pos.2 hp))
   have h3 : Real.exp (a * p) * (b * -p) ≤ b / a := by
     rw [show a * p = -(a * -p) by ring]

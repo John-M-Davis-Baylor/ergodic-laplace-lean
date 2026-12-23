@@ -322,11 +322,11 @@ theorem isRdContinuous_of_continuousOn_inter (hT : IsT0 T) {f : ℝ → ℂ}
   TimeScale.IsRdContinuous.of_continuousOn (h.mono fun t ht ↦ ⟨ht, hT.nonneg t ht⟩)
 
 /-- **Theorem 5.2 for periodic time scales.** Let `d k` be the number of maximal intervals with
-extended graininess `m k` in a period of length `K`. Let `F` be holomorphic on `Re_m(z) ≥ c` and tend
-to `0` at infinity there, and let `(1 + |z|) ^ J F(z)` be absolutely integrable over the curve, where
-`J` is the number of jumps among the first `K - 1` maximal intervals. Then the Bromwich integral
-`f` has the Laplace transform `F` on the region `Re_m(s) > c`. It is rd-continuous and of
-exponential order `c`. -/
+extended graininess `m k` in a period of length `K`. Let `F` be holomorphic on `Re_m(z) ≥ c` and
+tend to `0` at infinity there, and let `(1 + |z|) ^ J F(z)` be absolutely integrable over the
+curve, where `J` is the number of jumps among the first `K - 1` maximal intervals. Then the
+Bromwich integral `f` has the Laplace transform `F` on the region `Re_m(s) > c`. It is
+rd-continuous and of exponential order `c`. -/
 theorem theorem_5_2_periodic [DecidableEq ι] (hT : IsT0 T) (D : Decomposition T) (h0 : D.t 0 = 0)
     (hl : ∀ n, D.g n = m (l n)) (hm : ∀ k, 0 < (m k).1) {K : ℕ} (hK : 0 < K)
     (hper : ∀ i, l (i + K) = l i) {d : ι → ℕ} (hd : ∀ k, cnt l K k = d k) (hpos : ∀ k, 0 < d k)

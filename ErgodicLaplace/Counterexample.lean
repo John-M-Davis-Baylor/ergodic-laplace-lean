@@ -268,7 +268,8 @@ theorem integrable_FJ (hc : 0 < c) :
     have c2 := continuous_comp_curve hO hYc fun x ↦ (abs_of_nonneg (hY.nonneg x)).ge
     have hm : Measurable (curveNorm (curveJ c) FJ) :=
       (c1.norm.add c2.norm).measurable.mul (measurable_const.add (measurable_deriv _).abs)
-    refine Integrable.mono' ((integrableOn_exp_mul_Iic (a := 1 / 2) (by norm_num) (-13)).const_mul 8)
+    refine Integrable.mono'
+      ((integrableOn_exp_mul_Iic (a := 1 / 2) (by norm_num) (-13)).const_mul 8)
       hm.aestronglyMeasurable ?_
     filter_upwards [ae_restrict_mem measurableSet_Iic] with x hx
     have hx : x ≤ -13 := hx
@@ -438,9 +439,9 @@ theorem tendsto_bromwichJ (hc : 0 < c) :
   ring
 
 /-- **Theorem 5.2 as printed is not correct.** For the time scale `TJ` and every `c > 0`, the
-function `F(z) = 1/z²` is holomorphic on `Re_m(z) ≥ c`, bounded there, tends to `0`, and is absolutely
-integrable over the curve. The limit in (5.2) at `t = 1` is `1/2`. But every rd-continuous function
-of exponential order with the transform `F` has the value `1` there. -/
+function `F(z) = 1/z²` is holomorphic on `Re_m(z) ≥ c`, bounded there, tends to `0`, and is
+absolutely integrable over the curve. The limit in (5.2) at `t = 1` is `1/2`. But every
+rd-continuous function of exponential order with the transform `F` has the value `1` there. -/
 theorem theorem_5_2_counterexample (hc : 0 < c) :
     Admissible grainJ (fun k ↦ (countJ k : ℝ)) c FJ ∧
     (∃ M, ∀ z : ℂ, growth grainJ (fun k ↦ (countJ k : ℝ)) c ≤

@@ -1,0 +1,341 @@
+\chapter{Conventions}
+
+This blueprint follows the Lean 4 formalization of B.~J.~Jackson and J.~M.~Davis,
+\emph{An ergodic approach to Laplace transforms on time scales},
+\emph{J. Math. Anal. Appl.} \textbf{502} (2021), 125231,
+built on \texttt{ergodic-psw-lean} and \texttt{timescales-lean/TimeScales}. Where a printed statement
+fails, the Lean theorem states the corrected version.
+
+$\T$ contains $0$ and is unbounded above. The maximal intervals of $\T$ to the right of $0$ have the lengths
+$s_0,s_1,\dots$, with an asterisk for intervals of right-dense points. We write
+\[ g_{m,v}(z)=\exp\Bigl(\sum_k v_{m_k^*}m_k^*\,\textup{Re} z\Bigr)\prod_k|1+m_kz|^{v_{m_k}}, \]
+so that inequality (3.2) of the paper is $g_{m,v}(c)<g_{m,v}(z)$.
+
+\chapter{The region of convergence}
+
+\begin{definition}[Section 2]
+\label{lp:gap}
+\lean{ErgodicLaplace.ExpOrder, ErgodicLaplace.ConvergesAbs, ErgodicLaplace.ROC, ErgodicLaplace.gap, ErgodicLaplace.convRegion}
+\leanok
+$f$ is of exponential order $c\ge0$ if $|f(t)|\le Me_c(t,0)$. The region of convergence is the set of regressive $z$ for which the transform (1.1) of every such rd-continuous $f$ converges absolutely. Let $A_{c,z}(t)$ be the average in (2.1), that is, $e^{tA_{c,z}(t)}=|e_c(t,0)|/|e_z(t,0)|$.
+\end{definition}
+
+\begin{theorem}[(2.1) is sufficient]
+\label{lp:suff}
+\lean{ErgodicLaplace.convergesAbs_of_gap, ErgodicLaplace.mem_ROC_of_gap}
+\leanok
+\uses{lp:gap}
+If $\limsup_{t\to\infty}A_{c,z}(t)<0$, the transform of every rd-continuous $f$ of exponential order $c$ converges absolutely at $z$. The graininess may be unbounded.
+\end{theorem}
+\begin{proof}
+\leanok
+The integrand is at most a constant times $e^{-\alpha\sigma(t)}$, and this function has a finite $\Delta$-integral on every time scale: compare it with the transform of $1$ at $\alpha$.
+\end{proof}
+
+\begin{theorem}[(2.1) is sharp]
+\label{lp:sharp}
+\lean{ErgodicLaplace.not_hasLaplace_of_gap, ErgodicLaplace.gap_le_of_mem_ROC}
+\leanok
+\uses{lp:gap}
+If $\limsup A_{c,z}(t)>0$, the transform of $e_c(\cdot,0)$ diverges at $z$.
+\end{theorem}
+\begin{proof}
+\leanok
+The integral up to $t$ is $\bigl(e_c(t,0)/e_z(t,0)-1\bigr)/(c-z)$, which is unbounded.
+\end{proof}
+
+\begin{theorem}[Sums over maximal intervals]
+\label{lp:sum}
+\lean{ErgodicLaplace.integral_gap_eq_sum, ErgodicLaplace.gap_iff_sum, ErgodicLaplace.gap_iff_functional}
+\leanok
+\uses{lp:gap}
+The upper limit in (2.1) is negative if and only if it is negative along the endpoints of the maximal intervals. There the integral is a sum over the $s_n$.
+\end{theorem}
+\begin{proof}
+\leanok
+Inside an interval of right-dense points the integral is linear in $t$.
+\end{proof}
+
+\begin{theorem}[(2.2) is weaker]
+\label{lp:weak}
+\lean{ErgodicLaplace.equation_2_2_false}
+\leanok
+\uses{lp:sum}
+Let $\T=\{0,2,3,4,\dots\}$, $c>0$ and $z=-(c+2)$. The products in (2.2) are finally equal to $(1+2c)/(3+2c)<1$, but the averages in (2.1) tend to $0$.
+\end{theorem}
+\begin{proof}
+\leanok
+For the graininess $1$ the factor is $|1+c|/|1+z|=1$, so only the first factor differs from $1$.
+\end{proof}
+
+\chapter{The ergodic decomposition}
+
+\begin{theorem}[Section 3, corrected]
+\label{lp:iint}
+\lean{ErgodicLaplace.section_3_iInter, ErgodicLaplace.section_3_blocks}
+\leanok
+\uses{lp:sum}
+Let $M_\infty$ be finite and let every member keep a positive frequency. Then the solution set of (2.1) is the \emph{intersection}, over all limiting vectors $v$ of coupled frequencies, of the sets $\{g_{m,v}(c)<g_{m,v}(z)\}$. If the frequencies move along segments between the ends of blocks, one vector for each ergodic component suffices.
+\end{theorem}
+\begin{proof}
+\leanok
+The averages must be negative for \emph{all} large $n$. By compactness this holds if and only if every limit point is negative. At $z=-1/m$ the averages tend to $+\infty$ along a subsequence.
+\end{proof}
+
+\begin{theorem}[Regular time scales]
+\label{lp:reg}
+\lean{ErgodicLaplace.section_3_regular}
+\leanok
+\uses{lp:iint}
+For regular $\T$ with bounded graininess the solution set of (2.1) is given by the single inequality (3.2), with the counts in one cycle as weights.
+\end{theorem}
+\begin{proof}
+\leanok
+The frequencies converge, so there is only one limiting vector.
+\end{proof}
+
+\begin{theorem}[Section 3.1]
+\label{lp:rep}
+\lean{ErgodicLaplace.periodic_region, ErgodicLaplace.section_3_1_representative}
+\leanok
+\uses{lp:reg}
+For all weights in $\mathbb N$ and all $m$ that contain a jump there is a periodic time scale, with at most one interval in each period, whose region of convergence is given by (3.2) for every $c$, and whose region of exponential stability is $\{g_{m,v}(z)<1\}$.
+\end{theorem}
+\begin{proof}
+\leanok
+Join all intervals of one period to a single interval of length $\mu^*$.
+\end{proof}
+
+\begin{theorem}[Conservative estimates]
+\label{lp:cons}
+\lean{ErgodicLaplace.hilger_subset_component, ErgodicLaplace.halfPlane_subset_component}
+\leanok
+Each region (3.2) contains $\textup{Re}_{\mu_{\min}}(z)>c$ and $\textup{Re}(z)>c$.
+\end{theorem}
+\begin{proof}
+\leanok
+The Hilger real part increases with the graininess.
+\end{proof}
+
+\chapter{Morse theory}
+
+\begin{theorem}[(3.3) and (3.4)]
+\label{lp:morse}
+\lean{ErgodicLaplace.equation_3_4, ErgodicLaplace.equation_3_3_morse}
+\leanok
+The critical points of the function $f$ of (3.3) are the real points with $m^*+\sum_i m_id_i/(1+m_ix)=0$. Each of them is a nondegenerate saddle.
+\end{theorem}
+\begin{proof}
+\leanok
+Differentiate $\log f$.
+\end{proof}
+
+\begin{theorem}[Components]
+\label{lp:holes}
+\lean{ErgodicLaplace.component_isPreconnected, ErgodicLaplace.component_holes}
+\leanok
+\uses{lp:morse}
+The solution set of (3.2) is connected. Its complement has one more component than there are saddles in the region itself.
+\end{theorem}
+\begin{proof}
+\leanok
+The function decreases in $|y|$, so the complement retracts onto a union of intervals of the real axis. Between two of them there is exactly one saddle.
+\end{proof}
+
+\chapter{Examples}
+
+\begin{theorem}[Example 3.1]
+\label{lp:ex31}
+\lean{ErgodicLaplace.example_3_1_region, ErgodicLaplace.example_3_1_saddle, ErgodicLaplace.example_3_1_level, ErgodicLaplace.example_3_1_solutions, ErgodicLaplace.example_3_1_components, ErgodicLaplace.example_3_1_numbers}
+\leanok
+\uses{lp:reg,lp:holes}
+For the graininesses $\alpha,\delta,\alpha,\delta,\dots$ the saddle is $x=-(\alpha+\delta)/(2\alpha\delta)$. The complement of the region has two components if $\delta<\delta_1$, or if $\alpha c<(\sqrt2-1)/2$ and $\delta>\delta_2$. Otherwise it is connected.
+\end{theorem}
+\begin{proof}
+\leanok
+Put the saddle into (3.2) and solve for $\delta$.
+\end{proof}
+
+\begin{theorem}[Example 3.2]
+\label{lp:ex32}
+\lean{ErgodicLaplace.lambertW₀, ErgodicLaplace.lambertWm, ErgodicLaplace.example_3_2_region₁, ErgodicLaplace.example_3_2_region₂, ErgodicLaplace.example_3_2_disconnects₁, ErgodicLaplace.example_3_2_disconnects₂, ErgodicLaplace.example_3_2_R, ErgodicLaplace.figure_6}
+\leanok
+\uses{lp:reg,lp:holes}
+Let $c\ge0$ and $k=1$ for $\T_1=\mathbb P_{a,b}$, $k=2$ for $\T_2$. The complement of the region is disconnected if and only if $a<kbW_0(1/e)$ and $c<(-a+kbW_0(1/e))/(ab)$.
+\end{theorem}
+\begin{proof}
+\leanok
+The only saddle is $x=-1/b-k/a$. Compare its level with that of $c$, and use that $W_0$ is the inverse of $w\mapsto we^w$.
+\end{proof}
+
+\begin{theorem}[Example 3.3]
+\label{lp:ex33}
+\lean{ErgodicLaplace.example_3_3_T3_iInter, ErgodicLaplace.example_3_3_T3, ErgodicLaplace.example_3_3_T4_iInter, ErgodicLaplace.example_3_3_T4, ErgodicLaplace.example_3_3_T4_proper}
+\leanok
+\uses{lp:iint}
+For $\T_3$ and $c=2$ the region is that of the component of $5$. For $\T_4$ and $c=.39$ it is that of the component of $.3$. In both cases this is the smallest of the three regions.
+\end{theorem}
+\begin{proof}
+\leanok
+Compute the frequencies at the ends of the blocks and compare the three inequalities.
+\end{proof}
+
+\chapter{The bilateral transform}
+
+\begin{theorem}[Section 4]
+\label{lp:bil}
+\lean{ErgodicLaplace.convRegionNeg, ErgodicLaplace.componentNeg, ErgodicLaplace.convergesAbs_neg, ErgodicLaplace.section_4_iInter, ErgodicLaplace.section_4_blocks, ErgodicLaplace.section_4_regular, ErgodicLaplace.section_4_bilateral}
+\leanok
+\uses{lp:suff,lp:iint}
+Let the graininess of $\T^-$ be bounded. The integral over $\T^-$ converges absolutely for functions of exponential order $c^-$ if $z$ is regressive and satisfies (4.3) for all ergodic components of $\T^-$. The bilateral transform converges absolutely on $R^+\cap R^-$.
+\end{theorem}
+\begin{proof}
+\leanok
+Read $\T^-$ from $0$ to the left.
+\end{proof}
+
+\begin{theorem}[Example 4.1]
+\label{lp:ex41}
+\lean{ErgodicLaplace.example_4_1_carrier, ErgodicLaplace.example_4_1_pos, ErgodicLaplace.example_4_1_neg, ErgodicLaplace.example_4_1_overlap, ErgodicLaplace.example_4_1_strip, ErgodicLaplace.example_4_1_converges, ErgodicLaplace.section_4_symmetric}
+\leanok
+\uses{lp:bil,lp:rep}
+The two regions have the weights $1:2:3$ and $1:4:2$. For $c^+=c^-=5$ they overlap, but not on the nonnegative real axis. For $c^+=5$, $c^-=6$ they overlap also there. If $\T^+$ and $\T^-$ have the same data and $c^+=c^-$, the regions are disjoint.
+\end{theorem}
+\begin{proof}
+\leanok
+Both parts are periodic. Check the inequalities at explicit points.
+\end{proof}
+
+\chapter{The inversion formula}
+
+\begin{theorem}[The curve]
+\label{lp:curve}
+\lean{ErgodicLaplace.height, ErgodicLaplace.profile_le_iff, ErgodicLaplace.sqrtAnalyticAt_height, ErgodicLaplace.isContour_contour}
+\leanok
+The curve $g_{m,v}(z)=g_{m,v}(c)$ is the union of the graphs of $\pm Y$. The function $Y\ge0$ is continuous, locally the square root of a real analytic function, and $0$ far to the right.
+\end{theorem}
+\begin{proof}
+\leanok
+On each vertical line $g_{m,v}$ increases with $|y|$. Apply the analytic implicit function theorem to $Y^2$.
+\end{proof}
+
+\begin{theorem}[Cauchy's formula]
+\label{lp:cauchy}
+\lean{ErgodicLaplace.integral_outer, ErgodicLaplace.integral_inner, ErgodicLaplace.cauchy_curve}
+\leanok
+\uses{lp:curve}
+If $F$ is holomorphic outside of the curve and on it, and tends to $0$ at infinity there, then for $s$ outside $\frac1{2\pi i}\oint F(z)/(s-z)\,dz=F(s)$. The curve may have several components.
+\end{theorem}
+\begin{proof}
+\leanok
+Integrate a primitive along the two graphs. They cancel where $Y=0$.
+\end{proof}
+
+\begin{theorem}[Interchange of integrals]
+\label{lp:core}
+\lean{ErgodicLaplace.bromwich, ErgodicLaplace.integral_exp_kernel, ErgodicLaplace.inversion_core}
+\leanok
+\uses{lp:cauchy}
+Let $|e_z(t,0)|\le B(z)E(t)$ on the curve, with $B|F|$ integrable along the curve and $E(t)|e_{\ominus s}(\sigma(t),0)|$ integrable over $\T$. Then the Bromwich integral (5.2) has the transform $F(s)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Fubini's theorem and $\int_0^\infty e_z(t,0)e_{\ominus s}(\sigma(t),0)\Delta t=1/(s-z)$.
+\end{proof}
+
+\begin{lemma}[Lemma 5.1, corrected]
+\label{lp:l51}
+\lean{ErgodicLaplace.lemma_5_1_periodic, ErgodicLaplace.lemma_5_1_regular}
+\leanok
+\uses{lp:sum,lp:rep}
+For periodic $\T$, $|e_z(t,0)|\le C(1+|z|)^J|e_c(t,0)|$ on the curve, where $J$ is the number of jumps in a period without its last maximal interval. For regular $\T$ whose intervals finally have exactly their asymptotic lengths, the same holds for some $J$ and with $c'>c$ in place of $c$ on the right.
+\end{lemma}
+\begin{proof}
+\leanok
+Over a full period the two sides grow by the same factor. In an incomplete period there are at most $J$ factors $1+mz$, and $\textup{Re} z\le c$.
+\end{proof}
+
+\begin{theorem}[Lemma 5.1 and Theorem 5.2 fail as printed]
+\label{lp:cex}
+\lean{ErgodicLaplace.lemma_5_1_counterexample, ErgodicLaplace.theorem_5_2_counterexample}
+\leanok
+\uses{lp:rep}
+Let $\T=\{0,1\}\cup[2,3]\cup\{4\}\cup[5,6]\cup\cdots$ and $F(z)=1/z^2$. All conditions of Theorem 5.2 hold for every $c>0$, but $e_z(1,0)=1+z$ is unbounded on the curve, and (5.2) has the value $1/2$ at $t=1$. Every rd-continuous function of exponential order with the transform $F$ has the value $1$ there.
+\end{theorem}
+\begin{proof}
+\leanok
+The curve satisfies $Y(x)\sim Ce^{-x/2}$ as $x\to-\infty$. A primitive of $(1+z)/z^2$ is $\log z-1/z$, and its argument contributes only half of $2\pi i$. For the last statement compare the two sides as $s\to\infty$.
+\end{proof}
+
+\begin{theorem}[Theorem 5.2, corrected]
+\label{lp:t52}
+\lean{ErgodicLaplace.theorem_5_2_periodic, ErgodicLaplace.theorem_5_2_regular, ErgodicLaplace.theorem_5_2_discrete}
+\leanok
+\uses{lp:core,lp:l51}
+Let $F$ be holomorphic on $\overline{\textup{Re}}_m(z)\ge c$ and tend to $0$ there. Let $(1+|z|)^JF(z)$ be absolutely integrable over the curve, with $J$ from Lemma 5.1 for periodic $\T$, and for all $J$ for regular $\T$ whose intervals finally have exactly their asymptotic lengths. For discrete regular $\T$ this condition is not needed. Then the function $f$ of (5.2) is rd-continuous and of exponential order, and $\mathcal L\{f\}(s)=F(s)$ on the region of convergence.
+\end{theorem}
+\begin{proof}
+\leanok
+Combine the interchange of integrals with the bound of Lemma 5.1. For discrete $\T$ the curve is compact.
+\end{proof}
+
+\chapter{Example 5.1}
+
+\begin{theorem}[Poles and residues]
+\label{lp:res}
+\lean{ErgodicLaplace.cosh_sqrt_eq_zero_iff, ErgodicLaplace.residue_zero, ErgodicLaplace.residue_pole}
+\leanok
+The poles of $F(z)=\cosh(x\sqrt z)/(z\cosh\sqrt z)$ are $0$ and $p_n=-(n+\frac12)^2\pi^2$, $n\ge0$. The residue of $e_z(t,0)F(z)$ is $1$ at $0$ and $c_n(x)e_{p_n}(t,0)$ at $p_n$, with $c_n(x)=\frac{4(-1)^{n+1}}{\pi(2n+1)}\cos\bigl((n+\tfrac12)\pi x\bigr)$.
+\end{theorem}
+\begin{proof}
+\leanok
+The zeros of $\cosh$ are simple.
+\end{proof}
+
+\begin{theorem}[Partial fractions]
+\label{lp:pf}
+\lean{ErgodicLaplace.hasSum_F51}
+\leanok
+\uses{lp:res}
+For $|x|\le1$ and $z$ not a pole, $F(z)=1/z+\sum_n c_n(x)/(z-p_n)$.
+\end{theorem}
+\begin{proof}
+\leanok
+Expand $\bigl(1-\cosh(yw)/\cosh w\bigr)e^{-i\pi y/2}$, $w^2=z$, in a Fourier series on $[-1,1]$.
+\end{proof}
+
+\begin{theorem}[The series]
+\label{lp:ser}
+\lean{ErgodicLaplace.example_5_1_summable, ErgodicLaplace.example_5_1_series}
+\leanok
+\uses{lp:pf,lp:core}
+Let $|x|\le1$ and let all $p_n$ be regressive on $\mathbb P_{a,b}$. Then $f(t)=1+\sum_nc_n(x)e_{p_n}(t,0)$ converges absolutely for $t>0$, and $\mathcal L\{f\}=F$ on the region of convergence for $c=1/a$.
+\end{theorem}
+\begin{proof}
+\leanok
+The integral of $|e_{p_n}(t,0)e_{\ominus s}(\sigma(t),0)|$ is at most a constant times $1/|p_n|$. So sum and integral can be interchanged.
+\end{proof}
+
+\begin{theorem}[Divergence]
+\label{lp:div}
+\lean{ErgodicLaplace.example_5_1_terms, ErgodicLaplace.example_5_1_diverges}
+\leanok
+\uses{lp:res}
+If $0$ is right-scattered, as on $h\mathbb Z$, the terms of the series for $x=0$ tend to infinity in absolute value at $t=\sigma(0)$.
+\end{theorem}
+\begin{proof}
+\leanok
+$e_{p_n}(\sigma(0),0)=1+\mu(0)p_n$ grows like $n^2$, and $c_n(0)$ decreases like $1/n$.
+\end{proof}
+
+\begin{theorem}[Decay and growth]
+\label{lp:dec}
+\lean{ErgodicLaplace.example_5_1_decay, ErgodicLaplace.example_5_1_blowup, ErgodicLaplace.example_5_1_trivial, ErgodicLaplace.example_5_1_roots, ErgodicLaplace.example_5_1_P_2_60, ErgodicLaplace.example_5_1_P_2_3}
+\leanok
+\uses{lp:rep}
+For real $x\ne-1/b$ the function $e_x(t,0)$ on $\mathbb P_{a,b}$ decays exponentially if $r(x)=ax+\log|1+bx|<0$ and grows if $r(x)>0$. If $\log(b/a)\le1+a/b$, then $r\le0$ on $(-\infty,0)$. Otherwise $r$ has two roots $x_1<x_2<-2/b$ there, and is positive exactly between them. The function $e_{-\pi^2/4}(t,0)$ grows on $\mathbb P_{2,60}$ and decays on $\mathbb P_{2,3}$.
+\end{theorem}
+\begin{proof}
+\leanok
+The function $r$ has its maximum on $(-\infty,-1/b)$ at $-1/a-1/b$, with the value $\log(b/a)-1-a/b$.
+\end{proof}

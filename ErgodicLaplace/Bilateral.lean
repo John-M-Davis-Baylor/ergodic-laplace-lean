@@ -21,8 +21,9 @@ graininesses of `T⁻`, read from `0` to the left, this is the inequality (4.3).
 
 ## Main statements
 
-* `convergesAbs_neg`, `not_tendsto_neg`: the integral over `T⁻` converges absolutely on
-  `convRegionNeg`, and diverges for `f = e_c(·, 0)` if the averages are frequently negative.
+* `convergesAbs_neg`, `not_convergesAbs_neg`: the integral over `T⁻` converges absolutely on
+  `convRegionNeg`, and does not converge absolutely for `f = e_c(·, 0)` if the averages are
+  frequently below a negative constant.
 * `section_4_iInter`, `section_4_blocks`, `section_4_regular`: `convRegionNeg` as an intersection
   of solution sets of (4.3), and as a single one for regular `T⁻`. The points `z = -1/m`, for
   which (4.3) holds and `e_z` is not defined, have to be left out.

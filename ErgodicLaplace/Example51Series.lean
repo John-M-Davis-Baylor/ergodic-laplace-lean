@@ -58,7 +58,8 @@ theorem abs_coeff51_le (x : ℝ) (n : ℕ) : |coeff51 x n| ≤ 2 / omega n := by
 /-- `∑ |cₙ(x)| / |pₙ|` converges. -/
 theorem summable_coeff_div (x : ℝ) : Summable fun n ↦ |coeff51 x n| * (1 / -pole n) := by
   have hs : Summable fun n : ℕ ↦ 2 * (1 / ((n + 1 : ℕ) : ℝ) ^ 2) * 4 :=
-    (((summable_nat_add_iff 1).2 (Real.summable_one_div_nat_pow.2 one_lt_two)).mul_left 2).mul_right 4
+    (((summable_nat_add_iff 1).2 (Real.summable_one_div_nat_pow.2 one_lt_two)).mul_left
+      2).mul_right 4
   refine Summable.of_nonneg_of_le (fun n ↦ ?_) (fun n ↦ ?_) hs
   · have := pole_neg n
     exact mul_nonneg (abs_nonneg _) (one_div_nonneg.2 (by linarith))
@@ -244,7 +245,8 @@ theorem example_5_1_series {x : ℝ} (hx : |x| ≤ 1) (hreg : ∀ n, 1 + b * pol
   have hc : (0 : ℝ) ≤ 1 / a := by positivity
   have hsreg := (mem_convRegion.1 hs).1
   have e1 : ‖factorP a b ((1 / a : ℝ) : ℂ)‖ = Real.exp (a * (1 / a)) * (1 + b * (1 / a)) := by
-    have h : (1 : ℂ) + (b : ℂ) * ((1 / a : ℝ) : ℂ) = ((1 + b * (1 / a) : ℝ) : ℂ) := by push_cast; ring
+    have h : (1 : ℂ) + (b : ℂ) * ((1 / a : ℝ) : ℂ) = ((1 + b * (1 / a) : ℝ) : ℂ) := by
+      push_cast; ring
     rw [norm_factorP, Complex.ofReal_re, h, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
   have hlt : ‖factorP a b ((1 / a : ℝ) : ℂ)‖ < ‖factorP a b s‖ := by
     have h := hs
@@ -297,7 +299,8 @@ theorem example_5_1_series {x : ℝ} (hx : |x| ≤ 1) (hreg : ∀ n, 1 + b * pol
       ((series51 T x t - 1) * laplaceKernel T s t) := by
     filter_upwards [hnull, ae_restrict_of_ae T.ae_mem_deltaMeasure,
       ae_restrict_mem measurableSet_Ici] with t h0 ht ht0
-    have h := (example_5_1_summable ha hb x hreg ht (lt_of_le_of_ne ht0 (Ne.symm h0))).of_norm.hasSum
+    have h := (example_5_1_summable ha hb x hreg ht
+      (lt_of_le_of_ne ht0 (Ne.symm h0))).of_norm.hasSum
     rw [series51, add_sub_cancel_left]
     exact (h.mul_right (laplaceKernel T s t)).congr_fun fun n ↦ (mul_assoc _ _ _).symm
   have hint := integrable_of_hasSum hFi hFs hsum

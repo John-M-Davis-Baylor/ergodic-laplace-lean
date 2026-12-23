@@ -239,7 +239,8 @@ theorem norm_remainder_le (hY : IsContour Y) {M ε : ℝ} (hM : 0 < M) (hs : ‖
       have h0 := hY.nonneg c
       have h1 := hH c hc
       constructor
-      · refine (norm_slab_le (C := 2 * ε / M) (W₁ := Y) (W₂ := fun _ ↦ 2 * M) h1 fun t ht ↦ ?_).trans ?_
+      · refine (norm_slab_le (C := 2 * ε / M) (W₁ := Y) (W₂ := fun _ ↦ 2 * M) h1
+          fun t ht ↦ ?_).trans ?_
         · have := ht.1.trans (le_abs_self t)
           exact key c t this (hcM t this)
         · rw [div_mul_eq_mul_div, div_le_iff₀ hM]; nlinarith
@@ -311,10 +312,12 @@ theorem cauchy_curve (hY : IsContour Y) (hF : Outside Y F) (hF0 : VanishesOutsid
   have hB₀' : 0 ≤ B₀ := (hY.nonneg 0).trans (hB₀ 0 le_rfl)
   have hbox : ∀ n : ℕ, ∃ a, -(n + B₀ + 1) ≤ a ∧ a ≤ 0 ∧
       ((n : ℝ) + B₀ + 1 ≤ -a ∨ n + B₀ + 1 ≤ Y a) ∧ ∀ x ∈ Icc a 0, Y x ≤ n + B₀ + 1 := fun n ↦
-    exists_left hY (by positivity) (by have := hB₀ 0 le_rfl; have := n.cast_nonneg (α := ℝ); linarith)
+    exists_left hY (by positivity)
+      (by have := hB₀ 0 le_rfl; have := n.cast_nonneg (α := ℝ); linarith)
   choose a ha1 ha2 ha3 ha4 using hbox
   have hM : Tendsto (fun n : ℕ ↦ (n : ℝ) + B₀ + 1) atTop atTop :=
-    tendsto_atTop_add_const_right _ _ (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
+    tendsto_atTop_add_const_right _ _
+      (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
   have ha : Tendsto a atTop atBot := by
     refine tendsto_atBot.2 fun A ↦ ?_
     obtain ⟨B, hB⟩ := hbdd A
