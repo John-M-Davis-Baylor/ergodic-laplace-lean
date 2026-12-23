@@ -51,7 +51,8 @@ theorem exists_measurable_deltaExp (T : TimeScale) : ∃ e : ℂ × ℝ → ℂ,
   set M : ℝ → ℝ := (T : Set ℝ).indicator T.μ
   have hM : Measurable M := T.isRdContinuous_mu.measurable_indicator
   let g : (ℂ × ℝ) → ℝ → ℂ := fun p s ↦
-    {q : (ℂ × ℝ) × ℝ | 0 ≤ q.2 ∧ q.2 < q.1.2}.indicator (fun q ↦ TimeScale.cylinder (M q.2) q.1.1) (p, s)
+    {q : (ℂ × ℝ) × ℝ | 0 ≤ q.2 ∧ q.2 < q.1.2}.indicator
+      (fun q ↦ TimeScale.cylinder (M q.2) q.1.1) (p, s)
   have hg : StronglyMeasurable (Function.uncurry g) := by
     refine Measurable.stronglyMeasurable ?_
     refine (measurable_cylinder.comp (by fun_prop :
@@ -215,7 +216,8 @@ theorem inner_point (hT : Forward T) (hsr : T.IsRegressive (fun _ ↦ s)) {E : �
       1 / (s - z) := by
   have h0 := hT.zero_mem
   have hreg : T.IsRegressive (fun _ ↦ z) := isRegressive_of_im_ne_zero hz
-  have hrd := (BPCh3.isRdContinuous_deltaExp hreg h0).mul (BPCh3.isRdContinuous_laplaceKernel h0 hsr)
+  have hrd := (BPCh3.isRdContinuous_deltaExp hreg h0).mul
+    (BPCh3.isRdContinuous_laplaceKernel h0 hsr)
   have hm : AEStronglyMeasurable (fun t ↦ T.deltaExp (fun _ ↦ z) t 0 * laplaceKernel T s t)
       T.deltaMeasure := (hrd.measurable_indicator.aestronglyMeasurable).congr
         (T.ae_eq_indicator_deltaMeasure _).symm
@@ -258,7 +260,7 @@ Bromwich integral at `s` is `F(s)`. -/
 theorem inversion_core (hT : Forward T) (hY : IsContour Y) (hF : Outside Y F)
     (hF0 : VanishesOutside Y F) (hs : StrictlyOutside Y s) (hsr : T.IsRegressive (fun _ ↦ s))
     {B E : ℝ → ℝ}
-    (hBE : ∀ x ∈ supp Y, ∀ t ∈ T, 0 ≤ t →
+    (hBE : ∀ x ∈ supp Y, Y x ≠ 0 → ∀ t ∈ T, 0 ≤ t →
       ‖T.deltaExp (fun _ ↦ (x + (-Y x : ℝ) * I : ℂ)) t 0‖ ≤ B x * E t ∧
       ‖T.deltaExp (fun _ ↦ (x + Y x * I : ℂ)) t 0‖ ≤ B x * E t)
     (hB : IntegrableOn (fun x ↦ B x * curveNorm Y F x) (supp Y))
@@ -279,26 +281,26 @@ theorem inversion_core (hT : Forward T) (hY : IsContour Y) (hF : Outside Y F)
   have hTν : ∀ᵐ t ∂ν, t ∈ T ∧ 0 ≤ t := by
     filter_upwards [ae_restrict_of_ae T.ae_mem_deltaMeasure, ae_restrict_mem measurableSet_Ici]
       with t h1 h2 using ⟨h1, h2⟩
+  have c1 : ∀ᵐ x ∂μ, Y x ≠ 0 := by
+    filter_upwards [ae_restrict_of_ae
+      ((SqrtAnalyticAt.countable_zero hY.sqrtAnalytic).ae_notMem volume), ae_restrict_mem hDm]
+      with x hx hxD h using hxD (not_not.1 hx h)
   -- absolute convergence of the double integral
   have hG : Integrable G (μ.prod ν) := by
     refine Integrable.mono' (Integrable.mul_prod hB hE)
       (aestronglyMeasurable_double hY hF _ hkm) ?_
-    have a1 : ∀ᵐ p ∂(μ.prod ν), p.1 ∈ supp Y :=
-      Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem hDm)
+    have a1 : ∀ᵐ p ∂(μ.prod ν), p.1 ∈ supp Y ∧ Y p.1 ≠ 0 :=
+      Measure.quasiMeasurePreserving_fst.ae ((ae_restrict_mem hDm).and c1)
     have a2 : ∀ᵐ p ∂(μ.prod ν), p.2 ∈ T ∧ 0 ≤ p.2 := Measure.quasiMeasurePreserving_snd.ae hTν
     filter_upwards [a1, a2] with p hp1 hp2
-    obtain ⟨b1, b2⟩ := hBE p.1 hp1 p.2 hp2.1 hp2.2
+    obtain ⟨b1, b2⟩ := hBE p.1 hp1.1 hp1.2 p.2 hp2.1 hp2.2
     rw [norm_mul]
     have b3 := norm_curveFun_le (F := F) (h := fun z ↦ T.deltaExp (fun _ ↦ z) p.2 0) b1 b2
     refine (mul_le_mul_of_nonneg_right b3 (norm_nonneg _)).trans (le_of_eq ?_)
     ring
   -- the inner integral over the time scale
   have hinner : ∀ᵐ x ∂μ, ∫ t, G (x, t) ∂ν = curveFun Y (fun z ↦ F z / (s - z)) x := by
-    have c1 : ∀ᵐ x ∂μ, Y x = 0 → Y =ᶠ[𝓝 x] fun _ ↦ 0 := ae_restrict_of_ae
-      ((SqrtAnalyticAt.countable_zero hY.sqrtAnalytic).ae_notMem volume |>.mono
-        fun x hx ↦ not_not.1 hx)
-    filter_upwards [c1, ae_restrict_mem hDm] with x hx hxD
-    have hYx : Y x ≠ 0 := fun h ↦ hxD (hx h)
+    filter_upwards [c1, ae_restrict_mem hDm] with x hYx hxD
     have hxD' : ¬Y =ᶠ[𝓝 x] fun _ ↦ 0 := hxD
     have n1 : (x + (-Y x : ℝ) * I : ℂ) ≠ s := ne_of_strictlyOutside (y := -Y x) hs hxD'
       (by rw [abs_neg, abs_of_nonneg (hY.nonneg x)])
@@ -306,8 +308,10 @@ theorem inversion_core (hT : Forward T) (hY : IsContour Y) (hF : Outside Y F)
       (abs_of_nonneg (hY.nonneg x)).le
     have m1 : (x + (-Y x : ℝ) * I : ℂ).im ≠ 0 := by simpa using hYx
     have m2 : (x + Y x * I : ℂ).im ≠ 0 := by simpa using hYx
-    obtain ⟨i1, e1⟩ := inner_point hT hsr hE hE0 m1 n1 fun t ht ht0 ↦ (hBE x hxD t ht ht0).1
-    obtain ⟨i2, e2⟩ := inner_point hT hsr hE hE0 m2 n2 fun t ht ht0 ↦ (hBE x hxD t ht ht0).2
+    obtain ⟨i1, e1⟩ := inner_point hT hsr hE hE0 m1 n1
+      fun t ht ht0 ↦ (hBE x hxD hYx t ht ht0).1
+    obtain ⟨i2, e2⟩ := inner_point hT hsr hE hE0 m2 n2
+      fun t ht ht0 ↦ (hBE x hxD hYx t ht ht0).2
     refine (inner_curveFun (e := fun z t ↦ T.deltaExp (fun _ ↦ z) t 0) i1 i2 e1 e2).trans ?_
     rw [curveFun]
     ring
