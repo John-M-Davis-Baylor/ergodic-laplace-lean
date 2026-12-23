@@ -55,3 +55,18 @@ Lean names are in the namespace `ErgodicLaplace`. The Lean theorems prove the co
 - Example 5.1: the poles are $-(n+\frac12)^2\pi^2$ for $n\ge0$, and the residues are printed with $n-\frac12$, that is, for $n\ge1$ (`cosh_sqrt_eq_zero_iff`, `residue_pole`).
 - Appendix: at a point that is left-dense and right-scattered the printed quotient gives the derivative from the left. The usual definition is $f^\Delta(t)=\lim_{s\to t}\bigl(f(\sigma(t))-f(s)\bigr)/(\sigma(t)-s)$, which TimeScales uses.
 - The corrections to Definitions 1.4 and 1.5 are those of the [companion formalization](https://github.com/John-M-Davis-Baylor/ergodic-psw-lean/blob/main/notes/corrections.md).
+
+## Found while going through the text again
+
+These were checked by hand, not in Lean.
+
+- (2.2): with the exponent $1/\sum_{p\le n}s_p$ on the products it becomes equivalent to (2.1).
+- Section 3.1: the sums that count the visits to $m_r$ run to $n_t^k$, not to $t$. Integer weights need rational frequencies.
+- Example 3.1: the level equation has also the negative double root $\delta=-\alpha/(1+2\alpha c)$. The two saddles are approximately $-7.4320$ and $-1.0680$, in this order.
+- Example 3.3, $\mathbb T_3$: the index $m$ is used twice. The four middle cases depend on $n$ modulo $4$.
+- Example 3.3, $\mathbb T_4$: the printed floors are too large by $1$, since $.56\overline{9}=.57$. The first $10^{n+1}$ terms contain $57\cdot10^{n-1}-1$ terms $.3$ and $5\cdot10^{n-1}-1$ terms $1$.
+- (5.2): the second integral must be taken over the part of $C_R$ on the curve. Over the closed contour $C_R$ it is $0$, since the integrand is analytic inside.
+- Theorem 5.2, Case 1: on the horizontal sides the lower bound for $\lvert s-z\rvert$ is $y-\lvert\mathrm{Im}\,s\rvert$.
+- Figure 10, bottom: the outer curve must be clockwise and the inner curves counterclockwise. The printed arrows give $-F(s)$.
+- Example 5.1: the conditions of Theorem 5.2 are different from those of Ahrendt, not weaker in general. The order condition can be dropped on discrete regular time scales and on $\mathbb P_{a,b}$.
+- Appendix: right-dense continuous functions have antiderivatives. Regulated functions have them only up to countably many points.
