@@ -1,0 +1,22 @@
+name = "ergodic_laplace"
+version = "0.1.0"
+keywords = ["math", "time-scales", "laplace-transform", "dynamic-equations"]
+defaultTargets = ["ErgodicLaplace"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+# The formalization of Jackson & Davis, NAHS 36 (2020), 100848: maximal intervals, extended
+# graininesses, relative frequencies and the Morse function. TimeScales and Mathlib arrive
+# transitively through it.
+[[require]]
+name = "ergodic_psw"
+git = "https://github.com/John-M-Davis-Baylor/ergodic-psw-lean.git"
+rev = "f5834ab2baf3bdca94e66d6fdd8972f5675945a5"
+
+[[lean_lib]]
+name = "ErgodicLaplace"
+globs = ["ErgodicLaplace.*"]
