@@ -1,0 +1,26 @@
+\documentclass{report}
+
+\usepackage{amssymb, amsthm, amsmath}
+\usepackage{hyperref}
+\usepackage[showmore, dep_graph]{blueprint}
+
+\input{macros/common}
+\input{macros/web}
+
+\home{https://john-m-davis-baylor.github.io/ergodic-laplace-lean}
+\github{https://github.com/John-M-Davis-Baylor/ergodic-laplace-lean}
+\dochome{https://john-m-davis-baylor.github.io/ergodic-laplace-lean/docs}
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{An Ergodic Approach to Laplace Transforms on Time Scales --- Lean 4 Blueprint}
+\author{John M. Davis}
+
+\begin{document}
+\maketitle
+\input{content}
+\end{document}

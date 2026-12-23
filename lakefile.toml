@@ -7,6 +7,8 @@ defaultTargets = ["ErgodicLaplace"]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
+weak.linter.unusedDecidableInType = false
+weak.linter.unusedFintypeInType = false
 maxSynthPendingDepth = 3
 
 # The formalization of Jackson & Davis, NAHS 36 (2020), 100848: maximal intervals, extended
