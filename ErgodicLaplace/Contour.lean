@@ -20,7 +20,7 @@ for all other `x`.
 * `sqrtAnalyticAt_height`: `Y` is locally the square root of a real analytic function. This also
   holds at the points where the contour meets the real axis, and also if `K` is the level of a
   saddle.
-* `exists_box`: arbitrarily large boxes that cut the contour only at their left side.
+* `exists_left`: arbitrarily large boxes that cut the contour only at their left side.
 -/
 
 open Set Filter Topology

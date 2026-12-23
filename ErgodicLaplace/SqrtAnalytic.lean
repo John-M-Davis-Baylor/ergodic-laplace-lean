@@ -151,20 +151,48 @@ theorem SqrtAnalyticAt.intervalIntegrable (h : ∀ x, SqrtAnalyticAt Y x) (a b :
   have h1 : LocallyIntegrable (deriv Y) := fun x ↦ SqrtAnalyticAt.integrableAtFilter h x
   exact (intervalIntegrable_iff' (by simp)).2 (h1.integrableOn_isCompact isCompact_uIcc)
 
-/-- `Y` is differentiable outside a countable set. -/
-theorem SqrtAnalyticAt.countable (h : ∀ x, SqrtAnalyticAt Y x) :
-    {x | ¬DifferentiableAt ℝ Y x}.Countable := by
-  have h1 : ∀ x₀, ∀ᶠ x in 𝓝[≠] x₀, DifferentiableAt ℝ Y x := fun x₀ ↦ by
-    rw [← nhdsLT_sup_nhdsGT, eventually_sup]
-    exact ⟨((h x₀).deriv_sign nhdsWithin_le_nhds
-      (Or.inr (by filter_upwards [self_mem_nhdsWithin] with x hx using sub_neg.2 hx))).1,
-      ((h x₀).deriv_sign nhdsWithin_le_nhds
-      (Or.inl (by filter_upwards [self_mem_nhdsWithin] with x hx using sub_pos.2 hx))).1⟩
+/-- A property that holds near every point, except possibly at the point, holds outside a countable
+set. -/
+theorem countable_of_punctured {P : ℝ → Prop} (h1 : ∀ x₀, ∀ᶠ x in 𝓝[≠] x₀, P x) :
+    {x | ¬P x}.Countable := by
   choose V hV hV' using fun x₀ ↦ (mem_nhdsWithin_iff_exists_mem_nhds_inter.1 (h1 x₀))
   obtain ⟨s, hs, hcov⟩ := TopologicalSpace.countable_cover_nhds hV
   refine hs.mono fun x hx ↦ ?_
   obtain ⟨y, hy, hxy⟩ := mem_iUnion₂.1 (hcov ▸ mem_univ x : x ∈ ⋃ x ∈ s, V x)
   by_contra hne
   exact hx (hV' y ⟨hxy, fun h ↦ hne (by rwa [mem_singleton_iff.1 h])⟩)
+
+theorem eventually_punctured {P : ℝ → Prop} {x₀ : ℝ}
+    (h : ∀ l ≤ 𝓝 x₀, ((∀ᶠ x in l, 0 < x - x₀) ∨ ∀ᶠ x in l, x - x₀ < 0) → ∀ᶠ x in l, P x) :
+    ∀ᶠ x in 𝓝[≠] x₀, P x := by
+  rw [← nhdsLT_sup_nhdsGT, eventually_sup]
+  exact ⟨h _ nhdsWithin_le_nhds
+      (Or.inr (by filter_upwards [self_mem_nhdsWithin] with x hx using sub_neg.2 hx)),
+    h _ nhdsWithin_le_nhds
+      (Or.inl (by filter_upwards [self_mem_nhdsWithin] with x hx using sub_pos.2 hx))⟩
+
+/-- `Y` is differentiable outside a countable set. -/
+theorem SqrtAnalyticAt.countable (h : ∀ x, SqrtAnalyticAt Y x) :
+    {x | ¬DifferentiableAt ℝ Y x}.Countable :=
+  countable_of_punctured fun x₀ ↦ eventually_punctured fun _ hl hs ↦ ((h x₀).deriv_sign hl hs).1
+
+/-- Apart from the points near which `Y` vanishes, the zeros of `Y` form a countable set. -/
+theorem SqrtAnalyticAt.countable_zero (h : ∀ x, SqrtAnalyticAt Y x) :
+    {x | ¬(Y x = 0 → Y =ᶠ[𝓝 x] fun _ ↦ 0)}.Countable := by
+  refine countable_of_punctured fun x₀ ↦ ?_
+  obtain ⟨U, hU, he⟩ := h x₀
+  have key : (∀ᶠ x in 𝓝[≠] x₀, U x ≠ 0) → ∀ᶠ x in 𝓝[≠] x₀, Y x = 0 → Y =ᶠ[𝓝 x] fun _ ↦ 0 :=
+    fun h1 ↦ by
+      filter_upwards [h1, nhdsWithin_le_nhds he.eventually_nhds,
+        nhdsWithin_le_nhds hU.eventually_analyticAt] with x h2 h3 h4 h5
+      rw [h3.self_of_nhds, Real.sqrt_eq_zero'] at h5
+      filter_upwards [h3, h4.continuousAt.eventually_lt_const (lt_of_le_of_ne h5 h2)] with y h6 h7
+      rw [h6, Real.sqrt_eq_zero_of_nonpos h7.le]
+  rcases hU.eventually_eq_zero_or_eventually_ne_zero with h1 | h1
+  · filter_upwards [nhdsWithin_le_nhds he.eventually_nhds,
+      nhdsWithin_le_nhds h1.eventually_nhds] with x h3 h4 _
+    filter_upwards [h3, h4] with y h6 h7
+    rw [h6, h7, Real.sqrt_zero]
+  · exact key h1
 
 end ErgodicLaplace
