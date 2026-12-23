@@ -3,7 +3,9 @@ Copyright (c) 2026 John M. Davis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: John M. Davis
 -/
-import ErgodicLaplace.Region
+import ErgodicLaplace.Example31
+import ErgodicLaplace.Example32
+import ErgodicLaplace.Example33
 
 /-!
 # An ergodic approach to Laplace transforms on time scales
